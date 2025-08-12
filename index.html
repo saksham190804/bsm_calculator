@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black-Scholes-Merton Option Pricing Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-chart-line"></i> BSM Option Pricing Calculator</h1>
+                <p>Professional Black-Scholes-Merton option pricing with 6-decimal precision</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="calculator-grid">
+                <!-- Input Section -->
+                <div class="card input-section">
+                    <div class="card-header">
+                        <h2><i class="fas fa-sliders-h"></i> Parameters</h2>
+                        <div class="action-buttons">
+                            <button id="sampleBtn" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-lightbulb"></i> Sample Data
+                            </button>
+                            <button id="resetBtn" class="btn btn-outline btn-sm">
+                                <i class="fas fa-refresh"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="S0">
+                                    Current Stock Price (S₀)
+                                    <span class="tooltip" data-tooltip="Current price of the underlying asset">
+                                        <i class="fas fa-info-circle"></i>
+                                    </span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number" id="S0" class="form-control" placeholder="100.00" step="0.01" min="0.01">
+                                </div>
+                                <div class="error-message" id="S0-error"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="X">
+                                    Strike Price (X)
+                                    <span class="tooltip" data-tooltip="The price at which the option can be exercised">
+                                        <i class="fas fa-info-circle"></i>
+                                    </span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number" id="X" class="form-control" placeholder="105.00" step="0.01" min="0.01">
+                                </div>
+                                <div class="error-message" id="X-error"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="T">
+                                    Time to Expiration (T)
+                                    <span class="tooltip" data-tooltip="Time until expiration in years (e.g., 0.25 = 3 months)">
+                                        <i class="fas fa-info-circle"></i>
+                                    </span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="T" class="form-control" placeholder="0.25" step="0.01" min="0.001">
+                                    <span class="input-suffix">years</span>
+                                </div>
+                                <div class="error-message" id="T-error"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="r">
+                                    Risk-free Rate (r)
+                                    <span class="tooltip" data-tooltip="Risk-free interest rate as a percentage">
+                                        <i class="fas fa-info-circle"></i>
+                                    </span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="r" class="form-control" placeholder="5.00" step="0.01" min="0">
+                                    <span class="input-suffix">%</span>
+                                </div>
+                                <div class="error-message" id="r-error"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="sigma">
+                                    Volatility (σ)
+                                    <span class="tooltip" data-tooltip="Volatility of the underlying asset as a percentage">
+                                        <i class="fas fa-info-circle"></i>
+                                    </span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="sigma" class="form-control" placeholder="20.00" step="0.01" min="0.01">
+                                    <span class="input-suffix">%</span>
+                                </div>
+                                <div class="error-message" id="sigma-error"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="card results-section">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calculator"></i> Option Prices</h2>
+                        <div class="calculation-status" id="calculationStatus">
+                            <i class="fas fa-clock"></i> Waiting for inputs...
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="results-grid">
+                            <div class="result-item call-option">
+                                <div class="result-header">
+                                    <h3><i class="fas fa-arrow-up"></i> Call Option</h3>
+                                    <div class="result-badge" id="callBadge"></div>
+                                </div>
+                                <div class="result-value" id="callPrice">$0.000000</div>
+                                <div class="result-subtitle">Premium to pay</div>
+                            </div>
+
+                            <div class="result-item put-option">
+                                <div class="result-header">
+                                    <h3><i class="fas fa-arrow-down"></i> Put Option</h3>
+                                    <div class="result-badge" id="putBadge"></div>
+                                </div>
+                                <div class="result-value" id="putPrice">$0.000000</div>
+                                <div class="result-subtitle">Premium to pay</div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Details -->
+                        <div class="details-section" id="detailsSection" style="display: none;">
+                            <h4><i class="fas fa-info"></i> Calculation Details</h4>
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">d₁ value:</span>
+                                    <span class="detail-value" id="d1Value">-</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">d₂ value:</span>
+                                    <span class="detail-value" id="d2Value">-</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">N(d₁):</span>
+                                    <span class="detail-value" id="nd1Value">-</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">N(d₂):</span>
+                                    <span class="detail-value" id="nd2Value">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formula Section -->
+                <div class="card formula-section">
+                    <div class="card-header">
+                        <h2><i class="fas fa-formula"></i> BSM Formulas</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="formula-grid">
+                            <div class="formula-item">
+                                <h4>Call Option</h4>
+                                <div class="formula">C = S₀N(d₁) - Xe⁻ʳᵀN(d₂)</div>
+                            </div>
+                            <div class="formula-item">
+                                <h4>Put Option</h4>
+                                <div class="formula">P = Xe⁻ʳᵀN(-d₂) - S₀N(-d₁)</div>
+                            </div>
+                            <div class="formula-item">
+                                <h4>d₁ Calculation</h4>
+                                <div class="formula">d₁ = [ln(S₀/X) + T(r + σ²/2)] / (σ√T)</div>
+                            </div>
+                            <div class="formula-item">
+                                <h4>d₂ Calculation</h4>
+                                <div class="formula">d₂ = d₁ - σ√T</div>
+                            </div>
+                        </div>
+                        <div class="assumptions">
+                            <h4>Model Assumptions</h4>
+                            <ul>
+                                <li>Constant risk-free rate and volatility</li>
+                                <li>No dividends during option life</li>
+                                <li>European-style exercise</li>
+                                <li>Log-normal stock price distribution</li>
+                                <li>Efficient markets with no transaction costs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 BSM Calculator | Professional Option Pricing Tool</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
